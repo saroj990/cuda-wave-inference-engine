@@ -1,0 +1,5 @@
+tensorflow==2.15.0
+numpy
+kafka-python
+paho-mqtt
+psycopg2-binary

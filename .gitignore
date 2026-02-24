@@ -1,0 +1,89 @@
+# ---------------------------------
+# Python
+# ---------------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+venv/
+.env/
+.env.*
+.venv/
+
+# ---------------------------------
+# Jupyter / ML artifacts
+# ---------------------------------
+.ipynb_checkpoints/
+*.h5
+*.hdf5
+*.ckpt
+*.pb
+*.onnx
+*.tflite
+
+# (Optional)
+# If you want to track your production model,
+# comment out *.h5 above and keep:
+# !model/signal_classifier.h5
+
+# ---------------------------------
+# Logs
+# ---------------------------------
+*.log
+logs/
+*.out
+
+# ---------------------------------
+# Docker
+# ---------------------------------
+*.tar
+.dockerignore
+
+# ---------------------------------
+# Environment / Secrets
+# ---------------------------------
+.env
+.env.local
+.env.production
+
+# ---------------------------------
+# IDE / Editor
+# ---------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ---------------------------------
+# macOS
+# ---------------------------------
+.DS_Store
+
+# ---------------------------------
+# Linux
+# ---------------------------------
+*~
+
+# ---------------------------------
+# Database
+# ---------------------------------
+*.sqlite3
+*.db
+
+# ---------------------------------
+# Kafka local data (if any)
+# ---------------------------------
+kafka-data/
+zookeeper-data/
+
+# ---------------------------------
+# Misc
+# ---------------------------------
+coverage/
+.pytest_cache/
