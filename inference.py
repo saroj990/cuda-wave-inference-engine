@@ -1,7 +1,10 @@
 import numpy as np
 import tensorflow as tf
-from tensorflow.keras.models import load_model
 import sys
+
+# -------------------------------------------------------
+# GPU Setup
+# -------------------------------------------------------
 
 print("TensorFlow version:", tf.__version__)
 
@@ -18,7 +21,12 @@ for gpu in gpus:
 
 print("✅ GPU memory growth enabled")
 
-MODEL_PATH = "model/signal_classifier.h5"
+
+# -------------------------------------------------------
+# Model Configuration
+# -------------------------------------------------------
+
+MODEL_PATH = "model/signal_classifier"  # SavedModel folder
 WINDOW = 256
 
 LABELS = {
@@ -27,37 +35,57 @@ LABELS = {
     2: "noise",
 }
 
-model = load_model(MODEL_PATH)
+# Load model (SavedModel format, safe across versions)
+model = tf.keras.models.load_model(MODEL_PATH, compile=False)
 print("🧠 Model loaded successfully on GPU")
 
 
+# -------------------------------------------------------
+# Prediction Function
+# -------------------------------------------------------
+
 def predict(samples):
+    """
+    Predict signal class from raw 1D signal samples.
+    Expects a list/array of ~2000 values.
+    """
+
     samples = np.asarray(samples, dtype=np.float32)
 
     if len(samples) < WINDOW:
-        raise ValueError("Not enough samples")
+        raise ValueError("Not enough samples for inference")
+
+    # ---------------------------------------------------
+    # IMPORTANT: Match Training Preprocessing
+    # ---------------------------------------------------
+    # In training, you normalized FULL signal first.
+    # So we must do the same here.
+
+    std = samples.std()
+    if std == 0:
+        raise ValueError("Signal standard deviation is zero")
+
+    samples = (samples - samples.mean()) / std
+
+    # ---------------------------------------------------
+    # Sliding Windows
+    # ---------------------------------------------------
 
     windows = np.lib.stride_tricks.sliding_window_view(samples, WINDOW)
 
-    mean = windows.mean(axis=1, keepdims=True)
-    std = windows.std(axis=1, keepdims=True)
+    # Add channel dimension for CNN
+    windows = windows[..., np.newaxis]  # (N, 256, 1)
 
-    valid = std.squeeze() > 0
-    windows = windows[valid]
-    mean = mean[valid]
-    std = std[valid]
-
-    if len(windows) == 0:
-        raise ValueError("All windows invalid")
-
-    windows = (windows - mean) / std
-    windows = windows[..., np.newaxis]
+    # ---------------------------------------------------
+    # Batch Prediction (GPU optimized)
+    # ---------------------------------------------------
 
     probs = model(windows, training=False).numpy()
 
     classes = np.argmax(probs, axis=1)
     confidences = np.max(probs, axis=1)
 
+    # Majority vote
     final_class = np.bincount(classes).argmax()
     avg_conf = float(confidences.mean())
 

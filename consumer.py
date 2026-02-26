@@ -10,7 +10,7 @@ from inference import predict
 # -----------------------------
 KAFKA_TOPIC_INPUT = "sensor_readings"
 KAFKA_TOPIC_OUTPUT = "wave_predictions"
-KAFKA_BROKER = "kafka:9093"
+KAFKA_BROKER = "100.111.9.47:9092"
 
 consumer = KafkaConsumer(
     KAFKA_TOPIC_INPUT,
@@ -49,8 +49,10 @@ for msg in consumer:
             else payload_raw
         )
 
-        samples = payload.get("samples")
-        raw_ts = payload.get("ts")
+        #samples = payload.get("samples")
+        #raw_ts = payload.get("ts")
+        samples = payload.get("samples") or payload.get("adc")
+        raw_ts = payload.get("ts") or payload.get("ts_start")
 
         if not samples or len(samples) != 2000:
             print("⚠️ Invalid samples, skipping")

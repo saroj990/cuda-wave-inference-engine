@@ -87,3 +87,4 @@ zookeeper-data/
 # ---------------------------------
 coverage/
 .pytest_cache/
+models/*
